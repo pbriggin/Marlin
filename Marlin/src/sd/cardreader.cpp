@@ -863,7 +863,9 @@ inline void echo_write_to_file(const char * const fname) {
 // Open a file by DOS path for write
 //
 void CardReader::openFileWrite(const char * const path) {
-  if (!isMounted()) return;
+  // Report the failure: a silent return leaves the host thinking M28 opened
+  // the file, and every line it then "uploads" runs as live motion.
+  if (!isMounted()) { SERIAL_ERROR_MSG(STR_SD_INIT_FAIL); return; }
 
   announceOpen(2, path);
   TERN_(HAS_MEDIA_SUBCALLS, file_subcall_ctr = 0);
