@@ -892,7 +892,7 @@
 #endif
 
 #if HAS_Y2_STEPPER
-  //#define INVERT_Y2_VS_Y_DIR
+  #define INVERT_Y2_VS_Y_DIR          // TEMPORARY: YL/YR motors swapped for fault isolation (with INVERT_Y_DIR false). Comment out again when swapped back.
   #define Y_DUAL_ENDSTOPS             // Y2 has its own endstop (via SPI StallGuard)
   #if ENABLED(Y_DUAL_ENDSTOPS)
     //#define Y2_STOP_PIN PE10        // Not needed with SPI_ENDSTOPS
