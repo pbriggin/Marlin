@@ -68,22 +68,21 @@
 
 // Choose the name from boards.h that matches your setup
 #ifndef MOTHERBOARD
-  #define MOTHERBOARD BOARD_BTT_SKR_PRO_V1_2
+  #define MOTHERBOARD BOARD_BTT_OCTOPUS_PRO_V1_1  // STM32H723ZE, env:STM32H723ZE_btt
 #endif
 
-// I axis uses E0 stepper driver pins (4th axis support)
+// I axis uses the E0 (MOTOR 4) stepper driver socket (4th axis support)
 // E0 pins disabled to prevent conflict with I axis (EXTRUDERS=0)
 #define E0_STEP_PIN                         -1
 #define E0_DIR_PIN                          -1
 #define E0_ENABLE_PIN                       -1
 // E1 pins NOT disabled - Y2 uses them with explicit Y2_* definitions
-//#define I_STEP_PIN                          PE14
-//#define I_DIR_PIN                           PA0
-//#define I_ENABLE_PIN                        PC3
-#define I_STOP_PIN                          PE15  // E0_DIAG_PIN
+// I axis STEP/DIR/ENABLE/CS are set in Configuration_adv.h
+#define I_STOP_PIN                          PG12  // E0DET (remove the MOTOR 4 DIAG jumper)
 
-// Emergency stop (kill switch) on PC9
-#define KILL_PIN                            PC9
+// Emergency stop (kill switch) on the Z2-STOP connector (PG11). Leave MOTOR 3
+// empty and remove its DIAG jumper. (PC9 is an SDIO data line on this board.)
+#define KILL_PIN                            PG11
 #define KILL_PIN_STATE                      LOW  // Normally open switch wired to ground (triggers when pressed/LOW)
 
 // @section serial
@@ -236,7 +235,7 @@
 
 // This defines the number of extruders
 // :[0, 1, 2, 3, 4, 5, 6, 7, 8]
-#define EXTRUDERS 0  // Must be 0 - E0 with EXTRUDERS=1 overwrites I_DIR_PIN (PA0)
+#define EXTRUDERS 0  // Must be 0 - E0 with EXTRUDERS=1 overwrites I_DIR_PIN (PF10)
 
 // Generally expected filament diameter (1.75, 2.85, 3.0, ...). Used for Volumetric, Filament Width Sensor, etc.
 #define DEFAULT_NOMINAL_FILAMENT_DIA 1.75

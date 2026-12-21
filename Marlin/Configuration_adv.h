@@ -33,7 +33,7 @@
 #define CONFIGURATION_ADV_H_VERSION 02010300
 
 // Disable E0 direction control - E0 hardware is used for I axis
-// This prevents E0_DIR_WRITE from overwriting I_DIR_PIN (PA0)
+// This prevents E0_DIR_WRITE from overwriting I_DIR_PIN (PF10)
 #define E0_DIR_INIT() NOOP
 #define E0_DIR_WRITE(STATE) NOOP
 #define E0_DIR_READ() false
@@ -595,7 +595,7 @@
  */
 #define USE_CONTROLLER_FAN
 #if ENABLED(USE_CONTROLLER_FAN)
-  //#define CONTROLLER_FAN_PIN -1           // Set a custom pin for the controller fan
+  #define CONTROLLER_FAN_PIN PD12           // FAN2 connector
   //#define CONTROLLER_FAN2_PIN -1          // Set a custom pin for second controller fan
   //#define CONTROLLER_FAN_USE_Z_ONLY       // With this option only the Z axis is considered
   //#define CONTROLLER_FAN_IGNORE_Z         // Ignore Z stepper. Useful when stepper timeout is disabled.
@@ -3338,17 +3338,17 @@
   //#define Y_CS_PIN      -1
   //#define Z_CS_PIN      -1
   //#define X2_CS_PIN     -1
-  #define Y2_CS_PIN     PG15  // E1_CS_PIN for TMC5160
-  #define Y2_STEP_PIN   PD15  // E1_STEP_PIN
-  #define Y2_DIR_PIN    PE7   // E1_DIR_PIN
-  #define Y2_ENABLE_PIN PA3   // E1_ENABLE_PIN
+  #define Y2_CS_PIN     PE4   // MOTOR 5 (E1) socket
+  #define Y2_STEP_PIN   PC13
+  #define Y2_DIR_PIN    PF0
+  #define Y2_ENABLE_PIN PF1
   //#define Z2_CS_PIN     -1
   //#define Z3_CS_PIN     -1
   //#define Z4_CS_PIN     -1
-  #define I_CS_PIN      PB3   // E0_CS_PIN for TMC5160
-  #define I_STEP_PIN    PE14  // E0_STEP_PIN - manually assign A axis to E0 socket
-  #define I_DIR_PIN     PA0   // E0_DIR_PIN
-  #define I_ENABLE_PIN  PC3   // E0_ENABLE_PIN
+  #define I_CS_PIN      PF2   // MOTOR 4 (E0) socket - A axis
+  #define I_STEP_PIN    PF9
+  #define I_DIR_PIN     PF10
+  #define I_ENABLE_PIN  PG2
   //#define J_CS_PIN      -1
   //#define K_CS_PIN      -1
   //#define U_CS_PIN      -1
