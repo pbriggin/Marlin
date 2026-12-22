@@ -1967,7 +1967,7 @@
 #define X_MAX_POS X_BED_SIZE
 #define Y_MAX_POS Y_BED_SIZE
 #define Z_MAX_POS 2        // Position at endstop, -2mm backoff = 0
-#define I_MIN_POS -85.5    // Set to 0 after 85.5° backoff
+#define I_MIN_POS -175.5   // Set to 0 after 175.5° backoff
 #define I_MAX_POS 360000   // Undefined - unlimited rotation with no software endstops
 //#define J_MIN_POS 0
 //#define J_MAX_POS 50
