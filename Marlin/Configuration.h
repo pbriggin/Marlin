@@ -1963,7 +1963,7 @@
 // Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
 #define X_MIN_POS -2       // Position at endstop, +2mm backoff = 0
 #define Y_MIN_POS -2       // Position at endstop, +2mm backoff = 0
-#define Z_MIN_POS -42       // Deepest cut (fabCNC Very Hard) is -41.15
+#define Z_MIN_POS -50       // Deepest cut (fabCNC Very Hard)
 #define X_MAX_POS X_BED_SIZE
 #define Y_MAX_POS Y_BED_SIZE
 #define Z_MAX_POS 2        // Position at endstop, -2mm backoff = 0
