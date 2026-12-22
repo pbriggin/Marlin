@@ -1888,7 +1888,7 @@
 #define INVERT_X_DIR true
 #define INVERT_Y_DIR false // Octopus Pro wiring: YR is on MOTOR 5 (Y2). Recheck both Y motors if the wiring changes.
 #define INVERT_Z_DIR true
-#define INVERT_I_DIR true  // Octopus Pro wiring: A axis on MOTOR 4
+#define INVERT_I_DIR false
 //#define INVERT_J_DIR false
 //#define INVERT_K_DIR false
 //#define INVERT_U_DIR false
