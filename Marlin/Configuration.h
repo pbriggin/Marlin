@@ -66,23 +66,51 @@
 
 // @section machine
 
-// Choose the name from boards.h that matches your setup
-#ifndef MOTHERBOARD
-  #define MOTHERBOARD BOARD_BTT_OCTOPUS_PRO_V1_1  // STM32H723ZE, env:STM32H723ZE_btt
+/**
+ * fabCNC machine selection. Set by the build targets in ini/fabcnc.ini.
+ *
+ *  FABCNC_MODEL : 1 = original machine, BTT SKR Pro V1.2
+ *                 2 = newer machine, BTT Octopus Pro V1.1 (STM32H723)
+ *  FABCNC_SIZE  : 1800 = 1800x1800 table
+ *                 900  = 1800x900 table
+ *
+ * MODEL sets the board, wiring, Z travel and A home offset.
+ * SIZE sets the X/Y travel only.
+ */
+#if !defined(FABCNC_MODEL) || !defined(FABCNC_SIZE)
+  #error "FABCNC_MODEL and FABCNC_SIZE are required. Build a fabcnc_* target from ini/fabcnc.ini."
+#elif FABCNC_MODEL != 1 && FABCNC_MODEL != 2
+  #error "FABCNC_MODEL must be 1 (SKR Pro V1.2) or 2 (Octopus Pro V1.1)."
+#elif FABCNC_SIZE != 1800 && FABCNC_SIZE != 900
+  #error "FABCNC_SIZE must be 1800 (1800x1800) or 900 (1800x900)."
 #endif
 
-// I axis uses the E0 (MOTOR 4) stepper driver socket (4th axis support)
+// Choose the name from boards.h that matches your setup
+#ifndef MOTHERBOARD
+  #if FABCNC_MODEL == 1
+    #define MOTHERBOARD BOARD_BTT_SKR_PRO_V1_2
+  #else
+    #define MOTHERBOARD BOARD_BTT_OCTOPUS_PRO_V1_1  // STM32H723ZE
+  #endif
+#endif
+
+// I axis uses the E0 stepper driver socket (4th axis support; MOTOR 4 on the Octopus Pro)
 // E0 pins disabled to prevent conflict with I axis (EXTRUDERS=0)
 #define E0_STEP_PIN                         -1
 #define E0_DIR_PIN                          -1
 #define E0_ENABLE_PIN                       -1
 // E1 pins NOT disabled - Y2 uses them with explicit Y2_* definitions
 // I axis STEP/DIR/ENABLE/CS are set in Configuration_adv.h
-#define I_STOP_PIN                          PG12  // E0DET (remove the MOTOR 4 DIAG jumper)
-
-// Emergency stop (kill switch) on the Z2-STOP connector (PG11). Leave MOTOR 3
-// empty and remove its DIAG jumper. (PC9 is an SDIO data line on this board.)
-#define KILL_PIN                            PG11
+#if FABCNC_MODEL == 1
+  #define I_STOP_PIN                        PE15  // E0_DIAG_PIN
+  // Emergency stop (kill switch) on PC9
+  #define KILL_PIN                          PC9
+#else
+  #define I_STOP_PIN                        PG12  // E0DET (remove the MOTOR 4 DIAG jumper)
+  // Emergency stop (kill switch) on the Z2-STOP connector (PG11). Leave MOTOR 3
+  // empty and remove its DIAG jumper. (PC9 is an SDIO data line on this board.)
+  #define KILL_PIN                          PG11
+#endif
 #define KILL_PIN_STATE                      LOW  // Normally open switch wired to ground (triggers when pressed/LOW)
 
 // @section serial
@@ -117,7 +145,11 @@
  * Currently Ethernet (-2) is only supported on Teensy 4.1 boards.
  * :[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
  */
-#define SERIAL_PORT_2 1     // Octopus Pro TFT connector (PA9 TX / PA10 RX)
+#if FABCNC_MODEL == 1
+  #define SERIAL_PORT_2 3   // SKR Pro UART3
+#else
+  #define SERIAL_PORT_2 1   // Octopus Pro TFT connector (PA9 TX / PA10 RX)
+#endif
 #define BAUDRATE_2 115200   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
 
 /**
@@ -142,7 +174,17 @@
 //#define BLUETOOTH
 
 // Name displayed in the LCD "Ready" message and Info menu
-//#define CUSTOM_MACHINE_NAME "3D Printer"
+// Reported by M115 as MACHINE_TYPE. The fabCNC app identifies the machine by this
+// name, so do not change the format.
+#if FABCNC_MODEL == 1 && FABCNC_SIZE == 1800
+  #define CUSTOM_MACHINE_NAME "fabCNC-v1-1800x1800"
+#elif FABCNC_MODEL == 1 && FABCNC_SIZE == 900
+  #define CUSTOM_MACHINE_NAME "fabCNC-v1-1800x900"
+#elif FABCNC_MODEL == 2 && FABCNC_SIZE == 1800
+  #define CUSTOM_MACHINE_NAME "fabCNC-v2-1800x1800"
+#elif FABCNC_MODEL == 2 && FABCNC_SIZE == 900
+  #define CUSTOM_MACHINE_NAME "fabCNC-v2-1800x900"
+#endif
 //#define CONFIGURABLE_MACHINE_NAME // Add G-code M550 to set/report the machine name
 
 // Printer's unique ID, used by some programs to differentiate between machines.
@@ -1886,7 +1928,16 @@
 
 // Invert the stepper direction. Change (or reverse the motor connector) if an axis goes the wrong way.
 #define INVERT_X_DIR true
-#define INVERT_Y_DIR false // Octopus Pro wiring: YR is on MOTOR 5 (Y2). Recheck both Y motors if the wiring changes.
+// Recheck both Y motors if the wiring changes: they drive the same gantry.
+#if FABCNC_MODEL == 1
+  #ifdef FABCNC_V1_SWAPPED_Y_MOTORS
+    #define INVERT_Y_DIR false  // YL/YR swapped between the Y and E1 (Y2) headers. Also sets INVERT_Y2_VS_Y_DIR.
+  #else
+    #define INVERT_Y_DIR true   // Original SKR Pro wiring
+  #endif
+#else
+  #define INVERT_Y_DIR false    // Octopus Pro wiring: YR is on MOTOR 5 (Y2)
+#endif
 #define INVERT_Z_DIR true
 #define INVERT_I_DIR false
 //#define INVERT_J_DIR false
@@ -1957,17 +2008,31 @@
 // @section geometry
 
 // The size of the printable area
-#define X_BED_SIZE 1735
-#define Y_BED_SIZE 1675
+#if FABCNC_SIZE == 1800
+  #define X_BED_SIZE 1735
+  #define Y_BED_SIZE 1675
+#elif FABCNC_SIZE == 900
+  #define X_BED_SIZE 1735   // Same X travel as the 1800x1800
+  #define Y_BED_SIZE 772
+#endif
 
 // Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
 #define X_MIN_POS -2       // Position at endstop, +2mm backoff = 0
 #define Y_MIN_POS -2       // Position at endstop, +2mm backoff = 0
-#define Z_MIN_POS -50       // Deepest cut (fabCNC Very Hard)
+#if FABCNC_MODEL == 1
+  #define Z_MIN_POS -40
+#else
+  #define Z_MIN_POS -50     // Deepest cut (fabCNC Very Hard)
+#endif
 #define X_MAX_POS X_BED_SIZE
 #define Y_MAX_POS Y_BED_SIZE
 #define Z_MAX_POS 2        // Position at endstop, -2mm backoff = 0
-#define I_MIN_POS -175.5   // Set to 0 after 175.5° backoff
+#if FABCNC_MODEL == 1
+  #define FABCNC_A_HOME_BACKOFF 85.5
+#else
+  #define FABCNC_A_HOME_BACKOFF 175.5
+#endif
+#define I_MIN_POS -(FABCNC_A_HOME_BACKOFF) // Set to 0 after the backoff in HOMING_BACKOFF_POST_MM
 #define I_MAX_POS 360000   // Undefined - unlimited rotation with no software endstops
 //#define J_MIN_POS 0
 //#define J_MAX_POS 50

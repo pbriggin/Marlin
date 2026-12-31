@@ -33,7 +33,7 @@
 #define CONFIGURATION_ADV_H_VERSION 02010300
 
 // Disable E0 direction control - E0 hardware is used for I axis
-// This prevents E0_DIR_WRITE from overwriting I_DIR_PIN (PF10)
+// This prevents E0_DIR_WRITE from overwriting I_DIR_PIN
 #define E0_DIR_INIT() NOOP
 #define E0_DIR_WRITE(STATE) NOOP
 #define E0_DIR_READ() false
@@ -595,7 +595,9 @@
  */
 #define USE_CONTROLLER_FAN
 #if ENABLED(USE_CONTROLLER_FAN)
-  #define CONTROLLER_FAN_PIN PD12           // FAN2 connector
+  #if FABCNC_MODEL == 2
+    #define CONTROLLER_FAN_PIN PD12         // Octopus Pro FAN2 connector (the SKR Pro uses its default, PE6)
+  #endif
   //#define CONTROLLER_FAN2_PIN -1          // Set a custom pin for second controller fan
   //#define CONTROLLER_FAN_USE_Z_ONLY       // With this option only the Z axis is considered
   //#define CONTROLLER_FAN_IGNORE_Z         // Ignore Z stepper. Useful when stepper timeout is disabled.
@@ -892,7 +894,10 @@
 #endif
 
 #if HAS_Y2_STEPPER
-  //#define INVERT_Y2_VS_Y_DIR        // Octopus Pro: YR on MOTOR 5 (Y2) runs the right way without this (with INVERT_Y_DIR false).
+  // Off for normal wiring on both boards. See INVERT_Y_DIR in Configuration.h.
+  #if FABCNC_MODEL == 1 && defined(FABCNC_V1_SWAPPED_Y_MOTORS)
+    #define INVERT_Y2_VS_Y_DIR
+  #endif
   #define Y_DUAL_ENDSTOPS             // Y2 has its own endstop (via SPI StallGuard)
   #if ENABLED(Y_DUAL_ENDSTOPS)
     //#define Y2_STOP_PIN PE10        // Not needed with SPI_ENDSTOPS
@@ -952,7 +957,7 @@
 #define HOMING_BUMP_MM      { 0, 0, 0, 0 }       // (linear=mm, rotational=°) Backoff from endstops after first bump
 #define HOMING_BUMP_DIVISOR { 2, 2, 4, 2 }       // Re-Bump Speed Divisor (Divides the Homing Feedrate)
 
-#define HOMING_BACKOFF_POST_MM { 2, 2, 2, 175.5 }  // (linear=mm, rotational=°) Backoff from endstops after homing
+#define HOMING_BACKOFF_POST_MM { 2, 2, 2, FABCNC_A_HOME_BACKOFF }  // (linear=mm, rotational=°) Backoff from endstops after homing
 //#define XY_COUNTERPART_BACKOFF_MM 0         // (mm) Backoff X after homing Y, and vice-versa
 
 //#define QUICK_HOME                          // If G28 contains XY do a diagonal move first
@@ -3338,17 +3343,31 @@
   //#define Y_CS_PIN      -1
   //#define Z_CS_PIN      -1
   //#define X2_CS_PIN     -1
-  #define Y2_CS_PIN     PE4   // MOTOR 5 (E1) socket
-  #define Y2_STEP_PIN   PC13
-  #define Y2_DIR_PIN    PF0
-  #define Y2_ENABLE_PIN PF1
+  #if FABCNC_MODEL == 1
+    #define Y2_CS_PIN     PG15  // E1 socket
+    #define Y2_STEP_PIN   PD15
+    #define Y2_DIR_PIN    PE7
+    #define Y2_ENABLE_PIN PA3
+  #else
+    #define Y2_CS_PIN     PE4   // MOTOR 5 (E1) socket
+    #define Y2_STEP_PIN   PC13
+    #define Y2_DIR_PIN    PF0
+    #define Y2_ENABLE_PIN PF1
+  #endif
   //#define Z2_CS_PIN     -1
   //#define Z3_CS_PIN     -1
   //#define Z4_CS_PIN     -1
-  #define I_CS_PIN      PF2   // MOTOR 4 (E0) socket - A axis
-  #define I_STEP_PIN    PF9
-  #define I_DIR_PIN     PF10
-  #define I_ENABLE_PIN  PG2
+  #if FABCNC_MODEL == 1
+    #define I_CS_PIN      PB3   // E0 socket - A axis
+    #define I_STEP_PIN    PE14
+    #define I_DIR_PIN     PA0
+    #define I_ENABLE_PIN  PC3
+  #else
+    #define I_CS_PIN      PF2   // MOTOR 4 (E0) socket - A axis
+    #define I_STEP_PIN    PF9
+    #define I_DIR_PIN     PF10
+    #define I_ENABLE_PIN  PG2
+  #endif
   //#define J_CS_PIN      -1
   //#define K_CS_PIN      -1
   //#define U_CS_PIN      -1
@@ -4087,7 +4106,7 @@
   // Include capabilities in M115 output
   #define EXTENDED_CAPABILITIES_REPORT
   #if ENABLED(EXTENDED_CAPABILITIES_REPORT)
-    //#define M115_GEOMETRY_REPORT
+    #define M115_GEOMETRY_REPORT  // The fabCNC app reads the travel limits from this
   #endif
 #endif
 
