@@ -3588,7 +3588,11 @@
     // TMC2209: 0...255. TMC2130: -64...63
     #define X_STALL_SENSITIVITY  2
     #define X2_STALL_SENSITIVITY X_STALL_SENSITIVITY
-    #define Y_STALL_SENSITIVITY  1
+    #if FABCNC_MODEL == 1
+      #define Y_STALL_SENSITIVITY  2  // Value tuned on the v1 machine in the field
+    #else
+      #define Y_STALL_SENSITIVITY  1
+    #endif
     #define Y2_STALL_SENSITIVITY Y_STALL_SENSITIVITY
     //#define Z_STALL_SENSITIVITY  5  // Disabled: Z uses hall effect sensor
     //#define Z2_STALL_SENSITIVITY Z_STALL_SENSITIVITY
